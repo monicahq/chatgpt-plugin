@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "monica": {
+      "type": "streamable-http",
+      "url": "https://my.monicahq.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp:use"
+            ],
+            "authorizationUrl": "https://my.monicahq.com/oauth/authorize",
+            "tokenUrl": "https://my.monicahq.com/oauth/token",
+            "registrationUrl": "https://my.monicahq.com/oauth/register"
+          }
+        }
+      }
+    }
+  }
+}

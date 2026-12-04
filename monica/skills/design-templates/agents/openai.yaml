@@ -1,0 +1,7 @@
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "monica"
+      description: "Inspect, create and adapt templates and record structures in Monica."
+      transport: "streamable_http"
+      url: "https://my.monicahq.com/mcp"

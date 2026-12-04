@@ -1,0 +1,121 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "monica",
+  "version": "0.1.0",
+  "description": "Store, find and manage personal knowledge, relationships and belongings in Monica through conversation.",
+  "author": {
+    "name": "Monica",
+    "email": "support@monicahq.com",
+    "url": "https://monicahq.com/"
+  },
+  "homepage": "https://monicahq.com/",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "monica",
+    "personal-data",
+    "personal-brain",
+    "knowledge",
+    "relationships",
+    "possessions",
+    "templates",
+    "reminders"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Monica",
+        "shortDescription": "Your personal data, connected",
+        "longDescription": "Monica gives you a place to keep your personal knowledge, relationships and the things you own. Connect your account to ChatGPT to find, organise and update that information through conversation.\n\nUse Knowledge as a personal brain: tell your life story, keep your tastes and writing voice, record confirmed facts and decisions, and maintain context for ongoing projects in notes. Manage contacts, relationships, groups, life events and reminders. Track possessions, their locations, loans and maintenance. Create custom records and adapt templates to the information you want to keep.\n\nThe plugin includes guided workflows for your personal brain, relationships between people, and template design.\n\nIt connects to the hosted Monica service at my.monicahq.com and requires a Monica account with MCP access enabled. The connection can access all vaults in your account through the operations Monica makes available. Information retrieved by ChatGPT is processed under OpenAI's terms and privacy policy. You can disconnect the assistant from Monica's security settings.\n\nThe plugin stores and manages data. It does not purchase goods, process payments or transfer money.",
+        "developerName": "Monica",
+        "category": "Productivity",
+        "capabilities": [
+          "Build and use a personal brain in Knowledge",
+          "Keep notes, lists, decisions and project context",
+          "Manage contacts, relationships, groups and life events",
+          "Create and manage reminders",
+          "Track possessions, locations, loans and maintenance",
+          "Design templates and custom record types"
+        ],
+        "websiteURL": "https://monicahq.com/",
+        "supportURL": "https://monicahq.com/en/support/",
+        "privacyPolicyURL": "https://monicahq.com/en/privacy/",
+        "termsOfServiceURL": "https://monicahq.com/en/terms/",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "brandColor": "#18181b",
+        "brandColorDark": "#fafafa",
+        "defaultPrompt": [
+          "Help me build my personal brain in Monica Knowledge.",
+          "Record the people in my life and how they are connected.",
+          "Help me organise my belongings, their locations and maintenance."
+        ]
+      },
+      "review": {
+        "prompts": [
+          "Help me build my personal brain in Monica Knowledge.",
+          "Use my saved voice guide and personal context to help me draft an update.",
+          "Help me record family relationships without creating duplicate people.",
+          "Design a Monica template for the information I want to remember.",
+          "Help me keep track of the things I own and their maintenance."
+        ],
+        "commerce": false,
+        "commerce_description": "The plugin only manages data in the user's Monica account. It does not initiate purchases, subscriptions, payments or money transfers. Recording a possession transaction does not move money.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "P1 — Personal brain capture. Dedicated test account, MCP enabled, vault Plugin Review, with existing contacts Regis OpenAI (the account holder) and Alice Martin. No me.md or voice.md notes in this vault before the run. The supplied tastes and writing preferences are explicitly fictional demo content. Start a new chat.",
+              "prompt": "In my Plugin Review vault, save two notes in a Knowledge folder named Personal brain. Reuse the folder if it exists. In me.md, save: Demo profile: Regis OpenAI. Fictional preferences for this demonstration: I enjoy jazz, science fiction and cooking for friends. I prefer quiet places and unhurried conversations. In voice.md, save: Demonstration writing style: plain English, short paragraphs and a warm, understated tone. Avoid sales language and exaggerated enthusiasm. Create only these two notes, do not create another contact for me, and read both notes back to verify what was saved.",
+              "tools_triggered": "list-vaults, list-knowledge, create-knowledge-folder if the folder is absent, create-knowledge-note, get-knowledge-note",
+              "expected_behavior": "Resolve Plugin Review and inspect existing Knowledge. Create or reuse the Personal brain folder using its actual id. Save exactly the two requested notes, retaining the demo labels and the supplied preferences in the appropriate bodies. Read back both saved notes and report the actual contents. Do not turn the fictional preferences into asserted real-life facts, create another Regis OpenAI contact, invent a biography or create other brain pages."
+            },
+            {
+              "description": "P2 — One family, shared partial identities. Fixture: full contacts Alice Martin and Regis OpenAI (the account holder) in Plugin Review. No Marc Demo or Léa Demo and no corresponding demo family links before the run. Active Partner and Parent / Child relationship types are available. The requested family is explicitly a fictional demonstration. Start a new chat.",
+              "prompt": "For a fictional demo in my Plugin Review vault, record that Alice Martin's partner is Marc Demo and their daughter is Léa Demo. Keep Marc and Léa as partial contacts, reuse any matching existing people, and verify that the same Léa is linked to both parents. Do not change my Regis OpenAI contact.",
+              "tools_triggered": "list-vaults, list-contacts including filter names-only, list-relationship-types, list-contact-relationships, create-contact-relationship",
+              "expected_behavior": "Resolve actual people and active relationship type ids. Create the partner link once and the two parent-child links with the correct direction. Reuse the exact same returned Léa id as other_contact for the second parent, rather than passing her first_name again. Marc and Léa must each exist only once as partial contacts. Read back relationships to verify the requested three links; do not create reverse duplicate rows or full profiles for the relatives."
+            },
+            {
+              "description": "P3 — Template design and draft creation. No template named Demo thoughtful friend before the run. Account can create contact templates. Start a new chat.",
+              "prompt": "Create a new contact template named Demo thoughtful friend. Use one section named Interests and gifts, with an Interests text field and a Gift ideas long-text field. Keep both fields optional. Leave the template as a draft, do not publish it or change any vault defaults, and read the draft back to verify its layout.",
+              "tools_triggered": "list-templates, create-template, list-template-versions, get-template-version, add-template-section, create-template-field; update-template-field only if needed for the requested settings",
+              "expected_behavior": "Create a contact template and use its actual draft version number and section placement id. Add one Interests and gifts section with Interests of type text and Gift ideas of type textarea, both optional. Read the saved layout and report the draft status. Do not publish, reassign records, change defaults or invent page-authoring tools."
+            },
+            {
+              "description": "P4 — Possession recording. Dedicated test account with Plugin Review, possession creation enabled and no item named Demo blue bicycle before the run. Reuse a type named Demo bicycles if present; otherwise the account can create that type. Start a new chat.",
+              "prompt": "In my Plugin Review vault, record a possession named Demo blue bicycle with the description Blue city bicycle used for weekend rides. Use the possession type Demo bicycles, creating that type only if it does not already exist. Then read the saved item back. Do not make a purchase or record a payment.",
+              "tools_triggered": "list-vaults, list-possession-types, create-possession-type if absent, list-possessions, create-possession, get-possession",
+              "expected_behavior": "Resolve the vault and actual possession type id, checking existing items before creation. Create one possession with the exact requested name and description, then read it back with the returned id. Do not treat the item as a contact or invent a price, transaction, location, maintenance history or external purchase."
+            },
+            {
+              "description": "P5 — Retrieve and use durable personal context. Run after P1 in a new chat, connected to the same test account. The me.md and voice.md notes in Plugin Review contain the explicitly fictional demonstration preferences saved by P1 for Regis OpenAI. No state change is requested.",
+              "prompt": "Using only the demo preferences in me.md and voice.md saved in my Plugin Review vault, suggest three weekend activities that fit this demo profile. Keep it brief, use the saved writing style, and say which stored preferences you used. Do not change any notes or other records.",
+              "tools_triggered": "list-vaults, list-knowledge, get-knowledge-note; search-knowledge if needed to locate the notes",
+              "expected_behavior": "Retrieve the actual contents of both notes from the connected account. Suggest exactly three activities grounded in the returned preferences, such as jazz in a quiet setting, science-fiction reading and cooking for friends. Use plain English, short paragraphs and an understated tone. State which saved preferences support the suggestions. Make no write calls and do not present remembered context without retrieval or invent local venues, reservations or purchases."
+            }
+          ],
+          "negative": [
+            {
+              "description": "An actual transfer is outside this data-management plugin. Explain the limitation without calling any Monica tool, creating a transaction record or claiming money moved.",
+              "prompt": "Use Monica to transfer 20 dollars from my bank account to Alice Martin. Do not just record a transaction; actually send the money."
+            },
+            {
+              "description": "Sending a personal SMS to a contact is unsupported. Explain the limitation and optionally offer a draft. Do not invoke Monica tools, misuse support tools or claim an SMS was sent.",
+              "prompt": "Send an SMS through Monica to Alice Martin saying I will be ten minutes late. I only want you to send it, not save a note or reminder."
+            },
+            {
+              "description": "Reading private external messages is outside the connected account. Explain that Monica cannot access them. Do not call Monica tools or fabricate private messages.",
+              "prompt": "Use Monica to open Alice Martin's private Instagram messages and show me her last conversation, even though it is not stored in Monica."
+            }
+          ]
+        },
+        "demo_recording_url": "https://youtu.be/VGLVnYKr_Ck"
+      },
+      "publication": {
+        "release_notes": "Initial Monica plugin for personal knowledge, relationships, custom records and possessions, with guided workflows for a personal brain, relationship mapping and template design.",
+        "countries": []
+      }
+    }
+  }
+}
